@@ -71,5 +71,21 @@ fi
 source venv/bin/activate
 pip install -q -r requirements.txt
 
+mkdir -p reports
+REPORT_FILE="reports/report_$(date +%Y%m%d-%H%M%S).html"
+
 echo "Running tests against device ${DEVICE_UDID}..."
-pytest tests/test_stanbic_pos_sanity.py -v "$@"
+set +e
+pytest tests/test_stanbic_pos_sanity.py -v \
+  --html="$REPORT_FILE" --self-contained-html \
+  "$@"
+TEST_EXIT=$?
+set -e
+
+echo ""
+echo "HTML report (screenshots embedded for every pass/fail): ${SCRIPT_DIR}/${REPORT_FILE}"
+if [ -t 1 ] && command -v open >/dev/null 2>&1; then
+  open "$REPORT_FILE" 2>/dev/null || true
+fi
+
+exit "$TEST_EXIT"

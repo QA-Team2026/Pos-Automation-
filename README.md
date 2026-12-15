@@ -53,6 +53,14 @@ RUN_DESTRUCTIVE=1 ./run_tests.sh -k destructive
 It still assumes `appium`, `adb`, and Python 3 are already installed — see
 Setup below for that one-time install.
 
+## Reports (screenshots of what passed/failed)
+
+Every run writes a self-contained HTML report to `reports/report_<timestamp>.html`
+and opens it automatically. Each test row includes a live screenshot of the
+device taken right after that test ran — whether it passed, failed, or was
+skipped — so you get visual evidence alongside the pass/fail result, not just
+a log line. `reports/` is gitignored (generated output, not source).
+
 ## Setup
 
 ```bash
