@@ -33,6 +33,26 @@ trusting them in CI, since UI text/structure can change between app versions
 and tenants (this build serves Zambia/Malawi/Eswatini/Botswana from one APK —
 confirm the tenant via on-screen branding, not the package name).
 
+## Quick start (one command)
+
+```bash
+./run_tests.sh
+```
+
+This creates the venv, installs dependencies, starts an Appium server if one
+isn't already running on port 4723 (and stops it afterwards if it started
+it), checks the device is visible to `adb`, and runs the suite. Extra
+arguments are passed through to pytest, and `DEVICE_UDID` / `APPIUM_PORT` /
+`RUN_DESTRUCTIVE` env vars work the same as below, e.g.:
+
+```bash
+DEVICE_UDID=1851626263 ./run_tests.sh -k reports
+RUN_DESTRUCTIVE=1 ./run_tests.sh -k destructive
+```
+
+It still assumes `appium`, `adb`, and Python 3 are already installed — see
+Setup below for that one-time install.
+
 ## Setup
 
 ```bash
