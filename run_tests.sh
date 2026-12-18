@@ -1,32 +1,23 @@
 #!/usr/bin/env bash
-# Single-command entry point: sets up the venv, starts Appium if needed,
-# runs the sanity suite against the connected device, then cleans up.
+# Single-command entry point: runs the Maestro sanity flows against the
+# connected device and writes a JUnit report.
 #
 # Usage:
-#   ./run_tests.sh                      # run the default sanity suite
-#   ./run_tests.sh -k reports            # pass extra pytest args through
-#   DEVICE_UDID=xxxx ./run_tests.sh      # target a different device
-#   RUN_DESTRUCTIVE=1 ./run_tests.sh -k destructive
+#   ./run_tests.sh                                          # all numbered flows in maestro/flows
+#   ./run_tests.sh maestro/flows/08_customers_screen_opens.yaml   # one or more specific flows
+#   DEVICE_UDID=xxxx ./run_tests.sh                         # target a different device
+#   RUN_DESTRUCTIVE=1 ./run_tests.sh                        # run maestro/flows_destructive instead
+#
+# (The old Appium/pytest suite is still in tests/ - run it with pytest directly.)
 
-set -euo pipefail
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-APPIUM_PORT="${APPIUM_PORT:-4723}"
 export DEVICE_UDID="${DEVICE_UDID:-1851626263}"
-export APPIUM_SERVER="${APPIUM_SERVER:-http://127.0.0.1:${APPIUM_PORT}}"
-
-STARTED_APPIUM=0
-APPIUM_PID=""
-
-cleanup() {
-  if [ "$STARTED_APPIUM" = "1" ] && [ -n "$APPIUM_PID" ]; then
-    echo "Stopping the Appium server this script started (pid $APPIUM_PID)..."
-    kill "$APPIUM_PID" 2>/dev/null || true
-  fi
-}
-trap cleanup EXIT
+export PATH="$PATH:$HOME/.maestro/bin"
+export JAVA_HOME="${JAVA_HOME:-$HOME/.sdkman/candidates/java/current}"
 
 if ! command -v adb >/dev/null 2>&1; then
   echo "adb not found on PATH - install Android platform-tools first." >&2
@@ -39,53 +30,36 @@ if ! adb devices | grep -q "^${DEVICE_UDID}[[:space:]]"; then
   exit 1
 fi
 
-if ! command -v appium >/dev/null 2>&1; then
-  echo "appium not found on PATH - run: npm install -g appium && appium driver install uiautomator2" >&2
+if ! command -v maestro >/dev/null 2>&1; then
+  echo "maestro not found on PATH - install: brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro" >&2
   exit 1
 fi
 
-if lsof -nP -iTCP:"$APPIUM_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "Appium server already running on port ${APPIUM_PORT} - reusing it."
+# Pick what to run. Subflows (go_home, nav_*) are not tests, so default to
+# the numbered flows only.
+if [ "$#" -gt 0 ]; then
+  TARGETS=("$@")
+elif [ "${RUN_DESTRUCTIVE:-0}" = "1" ]; then
+  TARGETS=(maestro/flows_destructive)
 else
-  echo "Starting Appium server on port ${APPIUM_PORT}..."
-  nohup appium --port "$APPIUM_PORT" > appium.log 2>&1 &
-  APPIUM_PID=$!
-  STARTED_APPIUM=1
-  for _ in $(seq 1 30); do
-    if grep -q "Appium REST http interface listener started" appium.log 2>/dev/null; then
-      break
-    fi
-    sleep 1
-  done
-  if ! lsof -nP -iTCP:"$APPIUM_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-    echo "Appium server did not come up - check appium.log" >&2
-    exit 1
-  fi
+  TARGETS=(maestro/flows/[0-9]*.yaml)
 fi
 
-if [ ! -d venv ]; then
-  echo "Creating virtualenv..."
-  python3 -m venv venv
-fi
-# shellcheck disable=SC1091
-source venv/bin/activate
-pip install -q -r requirements.txt
+# A stale Maestro driver on the device (e.g. after an aborted run or another
+# uiautomator client) makes the next run die with "Device server died".
+adb -s "$DEVICE_UDID" shell am force-stop dev.mobile.maestro >/dev/null 2>&1 || true
+adb -s "$DEVICE_UDID" shell am force-stop dev.mobile.maestro.test >/dev/null 2>&1 || true
 
 mkdir -p reports
-REPORT_FILE="reports/report_$(date +%Y%m%d-%H%M%S).html"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+JUNIT_FILE="reports/maestro_report_${STAMP}.xml"
 
-echo "Running tests against device ${DEVICE_UDID}..."
-set +e
-pytest tests/test_stanbic_pos_sanity.py -v \
-  --html="$REPORT_FILE" --self-contained-html \
-  "$@"
+echo "Running ${#TARGETS[@]} Maestro target(s) against device ${DEVICE_UDID}..."
+maestro --device "$DEVICE_UDID" test "${TARGETS[@]}" --format junit --output "$JUNIT_FILE"
 TEST_EXIT=$?
-set -e
 
 echo ""
-echo "HTML report (screenshots embedded for every pass/fail): ${SCRIPT_DIR}/${REPORT_FILE}"
-if [ -t 1 ] && command -v open >/dev/null 2>&1; then
-  open "$REPORT_FILE" 2>/dev/null || true
-fi
+echo "JUnit report: ${SCRIPT_DIR}/${JUNIT_FILE}"
+echo "Per-step logs and screenshots: ~/.maestro/tests/"
 
 exit "$TEST_EXIT"
