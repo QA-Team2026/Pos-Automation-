@@ -5,5 +5,5 @@ appId: africa.littlefishapp.stanbic.pax.dev
 # live this session, verify against the widget tree before trusting it further.
 - runFlow: go_home.yaml
 - runFlow: nav_grow.yaml
-- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- assertNotVisible: "Welcome to\nStanbic Bank\n.+"
 - runFlow: go_home.yaml

@@ -7,5 +7,5 @@ appId: africa.littlefishapp.stanbic.pax.dev
 - runFlow: go_home.yaml
 - runFlow: nav_menu.yaml
 - tapOn: "Settings navigation item"
-- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- assertNotVisible: "Welcome to\nStanbic Bank\n.+"
 - runFlow: go_home.yaml

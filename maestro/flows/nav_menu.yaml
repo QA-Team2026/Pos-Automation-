@@ -18,4 +18,6 @@ appId: africa.littlefishapp.stanbic.pax.dev
           when:
             visible: "Burger Menu Button"
           commands:
-            - tapOn: "Burger Menu Button"
+            # a11y node spans the whole header, so tap the icon position instead
+            - tapOn:
+                point: "12%,7%"

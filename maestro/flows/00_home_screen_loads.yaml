@@ -7,7 +7,7 @@ appId: africa.littlefishapp.stanbic.pax.dev
 - launchApp:
     clearState: false
 - runFlow: go_home.yaml
-- assertVisible: "Welcome to\nStanbic Bank\nEswatini"
+- assertVisible: "Welcome to\nStanbic Bank\n.+"
 - assertVisible: "Purchase"
 - assertVisible: "Catalog sale"
 - assertVisible: "Transactions"

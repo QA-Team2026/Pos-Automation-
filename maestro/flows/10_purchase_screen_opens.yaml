@@ -3,5 +3,5 @@ appId: africa.littlefishapp.stanbic.pax.dev
 # Home tile: Purchase (R1 variant - card-present purchase, not catalog sale)
 - runFlow: go_home.yaml
 - tapOn: "Purchase"
-- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- assertNotVisible: "Welcome to\nStanbic Bank\n.+"
 - runFlow: go_home.yaml

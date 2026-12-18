@@ -8,7 +8,7 @@ appId: africa.littlefishapp.stanbic.pax.dev
 # creates), or "Sign out" (real logout, see flows_destructive/logout.yaml).
 - runFlow: go_home.yaml
 - runFlow: nav_menu.yaml
-- assertVisible: "Stanbic Bank Eswatini"
+- assertVisible: "Stanbic Bank .+"
 - assertVisible: "Create"
 - assertVisible: "Sell navigation item"
 - assertVisible: "Run the business navigation item"

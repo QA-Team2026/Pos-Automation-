@@ -1,6 +1,7 @@
 appId: africa.littlefishapp.stanbic.pax.dev
 ---
 # Shared subflow: return to the POS home screen (Purchase/Catalog sale/... grid).
+# Country-agnostic: the banner's last line (Eswatini, Botswana, ...) is matched with .+
 # Verified live on the device:
 #  - X ("Close menu") on a drawer sheet (e.g. Run the business) returns to the
 #    drawer's main view; a second X closes the drawer to home.
@@ -13,7 +14,7 @@ appId: africa.littlefishapp.stanbic.pax.dev
     commands:
       - runFlow:
           when:
-            notVisible: "Welcome to\nStanbic Bank\nEswatini"
+            notVisible: "Welcome to\nStanbic Bank\n.+"
           commands:
             - runFlow:
                 when:
@@ -32,7 +33,7 @@ appId: africa.littlefishapp.stanbic.pax.dev
                   - tapOn: "Close dialog"
             - runFlow:
                 when:
-                  notVisible: "Welcome to\nStanbic Bank\nEswatini"
+                  notVisible: "Welcome to\nStanbic Bank\n.+"
                 commands:
                   - runFlow:
                       when:
@@ -43,4 +44,4 @@ appId: africa.littlefishapp.stanbic.pax.dev
                               notVisible: "Exit the app?"
                             commands:
                               - back
-- assertVisible: "Welcome to\nStanbic Bank\nEswatini"
+- assertVisible: "Welcome to\nStanbic Bank\n.+"
