@@ -1,0 +1,11 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# OPT-IN, NOT RUN BY DEFAULT - see README.md in this directory.
+# STUB - the actual "confirm close batch" button text/locator was not
+# captured live this session (only safe navigation into the screen was -
+# see flows/11_close_batch_opens.yaml). Fill in the real confirm-button
+# locator from the live widget tree before enabling this, same as
+# test_destructive_catalog_sale_cash_end_to_end in the Appium suite.
+- runFlow: ../flows/go_home.yaml
+- tapOn: "Close batch"
+- assertVisible: "TODO: fill in the real confirm-close-batch locator before running this flow"

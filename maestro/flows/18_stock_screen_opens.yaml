@@ -1,0 +1,10 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Run the business drawer: Stock
+- runFlow: go_home.yaml
+- runFlow: nav_menu.yaml
+- tapOn: "Run the business navigation item"
+- assertVisible: "Your products, stock, customers, team and the tools that keep the day running."
+- tapOn: "Stock, What is in stock and running low"
+- assertNotVisible: "Your products, stock, customers, team and the tools that keep the day running."
+- runFlow: go_home.yaml

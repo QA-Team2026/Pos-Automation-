@@ -1,0 +1,8 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Sell sheet: Orders (R4 - "Everything bought, in one list")
+- runFlow: go_home.yaml
+- runFlow: nav_sell.yaml
+- tapOn: "Orders, Everything bought, in one list"
+- assertNotVisible: "Take sales, send payment links and invoices, and keep track of orders."
+- runFlow: go_home.yaml

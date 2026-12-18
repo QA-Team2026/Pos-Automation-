@@ -1,0 +1,7 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 2b. Catalog sale (R1)
+- runFlow: go_home.yaml
+- tapOn: "Catalog sale"
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow: go_home.yaml

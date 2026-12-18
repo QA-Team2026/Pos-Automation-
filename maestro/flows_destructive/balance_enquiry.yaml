@@ -1,0 +1,15 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# OPT-IN, NOT RUN BY DEFAULT - see README.md in this directory.
+# CONFIRMED LIVE: "Balance enquiry" is a REAL terminal/host operation, not a
+# static info screen - it opens a live "Tap, Insert or Swipe Card" payment
+# prompt (Apple Pay / Samsung Pay / contactless), i.e. an actual card-present
+# transaction attempt. Worse: even tapping its own "CANCEL" fires a real
+# physical print job ("Printing... please wait while content is being
+# printed..."), confirmed live - there is no side-effect-free way to open
+# this screen at all. Do not add this to flows/.
+- runFlow: ../flows/go_home.yaml
+- tapOn: "Balance enquiry"
+- assertVisible: "Tap, Insert or Swipe Card"
+- tapOn: "CANCEL"
+- runFlow: ../flows/go_home.yaml

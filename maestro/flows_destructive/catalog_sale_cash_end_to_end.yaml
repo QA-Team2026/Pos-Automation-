@@ -1,0 +1,13 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# OPT-IN, NOT RUN BY DEFAULT - see README.md in this directory.
+# STUB, mirrors test_destructive_catalog_sale_cash_end_to_end in the Appium
+# suite: completes a REAL cash sale (real transaction + real stock
+# decrement) against whatever product you pick. The product tile and Cash
+# payment-method locators were not captured live this session - payment_method_tile.dart
+# has no semantics identifiers (confirmed via repo search), so this will
+# need a real product's display name/text locator and "Cash" text matching,
+# picked against a store/catalog you're OK writing real data into.
+- runFlow: ../flows/go_home.yaml
+- tapOn: "Catalog sale"
+- assertVisible: "TODO: fill in a real product tile locator before running this flow"

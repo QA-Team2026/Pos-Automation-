@@ -1,0 +1,14 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Home tile: Print last receipt.
+# CONFIRMED LIVE SAFE: gated behind the same manager PIN dialog as Update
+# Parameters. Cancelling via the dialog's own CANCEL button produces
+# "Failed to print last card receipt: Reason: AUTHENTICATION FAILED" -
+# confirmed NO physical print occurs without the PIN, so this is safe to
+# open-and-cancel (unlike Balance Enquiry, which prints regardless).
+- runFlow: go_home.yaml
+- tapOn: "Print last receipt"
+- assertVisible: "PRINT RECEIPT"
+- assertVisible: "Please enter your manager PIN"
+- tapOn: "CANCEL"
+- runFlow: go_home.yaml

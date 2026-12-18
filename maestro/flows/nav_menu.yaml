@@ -1,0 +1,21 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Shared subflow: open the full Menu overlay. See nav_sell.yaml for why
+# this fallback exists. Here the fallback is simpler - the hamburger IS the
+# direct way to open the exact same full Menu overlay the "Menu tab" opens,
+# no intermediate navigation-item tap needed. Double-guard still applies so
+# this never double-fires once the Menu tab tap already opened it.
+- runFlow:
+    when:
+      visible: "Menu tab(, selected)?\nMenu"
+    commands:
+      - tapOn: "Menu tab(, selected)?\nMenu"
+- runFlow:
+    when:
+      notVisible: "Menu tab(, selected)?\nMenu"
+    commands:
+      - runFlow:
+          when:
+            visible: "Burger Menu Button"
+          commands:
+            - tapOn: "Burger Menu Button"

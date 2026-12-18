@@ -1,0 +1,32 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Shared subflow: reach the "Sell" sheet (Sell/Payment Links/Orders list).
+# The bottom nav bar ("Sell tab", "Run the business tab", "Grow tab", "Menu
+# tab") is sometimes not rendered on the Home screen - confirmed live
+# (uiautomator dump showed zero nav-tab elements, only the Home tile grid
+# and the top-left "Burger Menu Button") after a fresh sign-in on
+# 2026-12-17. The hamburger -> full Menu overlay's "Sell navigation item"
+# reaches the exact same Sell sheet (re-confirmed live, same header text
+# "Take sales, send payment links and invoices, and keep track of orders."),
+# so try the direct tab first and fall back to the menu route rather than
+# failing outright.
+#
+# The fallback is double-guarded (also checks "Burger Menu Button" is
+# visible) so it never double-fires once the first branch has already
+# navigated away - the Sell sheet has neither the nav tab nor the burger
+# icon, so if we're already there both checks correctly skip the fallback.
+- runFlow:
+    when:
+      visible: "Sell tab(, selected)?\nSell"
+    commands:
+      - tapOn: "Sell tab(, selected)?\nSell"
+- runFlow:
+    when:
+      notVisible: "Sell tab(, selected)?\nSell"
+    commands:
+      - runFlow:
+          when:
+            visible: "Burger Menu Button"
+          commands:
+            - tapOn: "Burger Menu Button"
+            - tapOn: "Sell navigation item"

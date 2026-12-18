@@ -1,0 +1,8 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 2d. Quotations (R5)
+- runFlow: go_home.yaml
+- runFlow: nav_sell.yaml
+- tapOn: "Quotations"
+- assertNotVisible: "Take sales, send payment links and invoices, and keep track of orders."
+- runFlow: go_home.yaml

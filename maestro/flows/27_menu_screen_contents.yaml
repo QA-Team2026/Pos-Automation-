@@ -1,0 +1,19 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Menu screen - richer than previously captured: a store switcher (this
+# account has multiple stores/MIDs), a "+ Create" dropdown, and a direct
+# "Sign out" link right on this screen (not nested under Settings). This
+# flow only asserts these exist - does NOT tap the store switcher (would
+# switch store context for every other flow), "+ Create" (unknown what it
+# creates), or "Sign out" (real logout, see flows_destructive/logout.yaml).
+- runFlow: go_home.yaml
+- runFlow: nav_menu.yaml
+- assertVisible: "Stanbic Bank Eswatini"
+- assertVisible: "Create"
+- assertVisible: "Sell navigation item"
+- assertVisible: "Run the business navigation item"
+- assertVisible: "Grow navigation item.*"
+- assertVisible: "Reports navigation item"
+- assertVisible: "Settings navigation item"
+- assertVisible: "Sign out"
+- runFlow: go_home.yaml

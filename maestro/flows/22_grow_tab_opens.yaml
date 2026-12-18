@@ -1,0 +1,9 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Bottom nav: Grow tab - not covered by the Appium suite at all; locator
+# taken from BOTTOM_NAV in tests/test_stanbic_pos_sanity.py, NOT re-confirmed
+# live this session, verify against the widget tree before trusting it further.
+- runFlow: go_home.yaml
+- runFlow: nav_grow.yaml
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow: go_home.yaml

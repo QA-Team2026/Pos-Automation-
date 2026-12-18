@@ -1,0 +1,11 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 2a. Sell sheet: all entries listed (R1, R2, R3, R5)
+- runFlow: go_home.yaml
+- runFlow: nav_sell.yaml
+- assertVisible: "Sell, Ring up a sale at the till"
+- assertVisible: "Payment Links, Send a link, get paid"
+- assertVisible: "Orders, Everything bought, in one list"
+- assertVisible: "Invoices"
+- assertVisible: "Quotations"
+- runFlow: go_home.yaml

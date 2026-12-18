@@ -1,0 +1,8 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 2c. Payment Links (R2)
+- runFlow: go_home.yaml
+- runFlow: nav_sell.yaml
+- tapOn: "Payment Links, Send a link, get paid"
+- assertNotVisible: "Take sales, send payment links and invoices, and keep track of orders."
+- runFlow: go_home.yaml

@@ -1,0 +1,20 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Run the business -> Customers -> Add customer.
+# CONFIRMED LIVE SAFE: "New customer" form (Photo, First name*, Last name*,
+# Cancel/Save). This flow opens it and cancels WITHOUT typing or saving -
+# actually filling + saving would create a real customer record, and the
+# live Customers list already shows unrelated leftover test data from a
+# prior QA session ("QA Eswatini Agent - Customer CR...") that was never
+# cleaned up - flagged for the user, not touched here.
+- runFlow: go_home.yaml
+- runFlow: nav_menu.yaml
+- tapOn: "Run the business navigation item"
+- tapOn: "Customers, Who buys from you"
+- assertVisible: "Keep track of the people you sell to"
+- tapOn: "Add customer"
+- assertVisible: "New customer"
+- assertVisible: "First name"
+- assertVisible: "Last name"
+- tapOn: "Cancel"
+- runFlow: go_home.yaml

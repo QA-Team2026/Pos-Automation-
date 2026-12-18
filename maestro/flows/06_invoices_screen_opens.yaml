@@ -1,0 +1,19 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 2e. Invoices (R3)
+# "Invoices" matches BOTH the section header and the tappable row below it
+# (same ambiguity noted in tests/test_stanbic_pos_sanity.py), so this taps
+# by position instead of by text - row center re-confirmed live via
+# uiautomator bounds [32,684][688,792] -> (360, 738). Use absolute pixel
+# coordinates, not a percentage: percentages here turned out to be computed
+# against the visible content frame (720x1344) in some captures but appear
+# to be applied against the full device resolution (720x1440) by Maestro,
+# which put 55% right on the Invoices/Quotations row boundary and caused a
+# flaky mis-tap. Absolute pixels remove that ambiguity entirely.
+- runFlow: go_home.yaml
+- runFlow: nav_sell.yaml
+- assertVisible: "Take sales, send payment links and invoices, and keep track of orders."
+- tapOn:
+    point: "360,738"
+- assertNotVisible: "Take sales, send payment links and invoices, and keep track of orders."
+- runFlow: go_home.yaml

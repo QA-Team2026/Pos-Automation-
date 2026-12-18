@@ -1,0 +1,10 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Bottom nav: "Run the business" TAB - distinct entry point from Menu's
+# "Run the business navigation item" tile tested in flows 07/16/17/18;
+# locator not re-confirmed live this session for THIS tab specifically,
+# verify against the widget tree before trusting it further.
+- runFlow: go_home.yaml
+- runFlow: nav_run_the_business.yaml
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow: go_home.yaml

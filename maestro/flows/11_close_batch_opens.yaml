@@ -1,0 +1,13 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Home tile: Close batch.
+# CONFIRMED LIVE: shows a confirm bottom-sheet ("Are you sure you want to
+# close the batch?") with an explicit "Yes, close" / "No, back to safety"
+# choice - use the explicit cancel button rather than relying on go_home's
+# generic back-press recovery, and never tap "Yes, close" here (a real
+# end-of-day settlement action).
+- runFlow: go_home.yaml
+- tapOn: "Close batch"
+- assertVisible: "Are you sure you want to close the batch?"
+- tapOn: "No, back to safety"
+- runFlow: go_home.yaml

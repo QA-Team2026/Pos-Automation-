@@ -1,0 +1,11 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Menu screen: Settings - NAVIGATION ONLY.
+# Settings contains a real Logout action (business_semantics_mixin.dart's
+# kSettingsLogout) - do NOT tap it here, that belongs in flows_destructive/
+# as an opt-in test, same pattern as RUN_DESTRUCTIVE in the Appium suite.
+- runFlow: go_home.yaml
+- runFlow: nav_menu.yaml
+- tapOn: "Settings navigation item"
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow: go_home.yaml

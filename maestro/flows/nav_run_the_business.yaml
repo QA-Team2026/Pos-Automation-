@@ -1,0 +1,21 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Shared subflow: reach "Run the business" - see nav_sell.yaml for why this
+# fallback exists (bottom nav bar sometimes absent on Home) and why the
+# fallback is double-guarded against firing after the direct tap already
+# navigated away.
+- runFlow:
+    when:
+      visible: "Run the business tab(, selected)?\nRun the business"
+    commands:
+      - tapOn: "Run the business tab(, selected)?\nRun the business"
+- runFlow:
+    when:
+      notVisible: "Run the business tab(, selected)?\nRun the business"
+    commands:
+      - runFlow:
+          when:
+            visible: "Burger Menu Button"
+          commands:
+            - tapOn: "Burger Menu Button"
+            - tapOn: "Run the business navigation item"

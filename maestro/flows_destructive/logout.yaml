@@ -1,0 +1,10 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# OPT-IN, NOT RUN BY DEFAULT - see README.md in this directory.
+# CORRECTED: "Sign out" is directly on the Menu screen itself (bottom of the
+# tile grid, next to the signed-in user's name/avatar), confirmed live - no
+# need to go via Settings. Logs the active session out for real. Needs a
+# password available to log back in afterward (not stored in this repo).
+- runFlow: ../flows/go_home.yaml
+- tapOn: "Menu tab, selected\nMenu"
+- tapOn: "Sign out"

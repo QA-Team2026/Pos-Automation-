@@ -1,0 +1,18 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 3b. Run the business: Customers (R9)
+# The Customers drawer nav is known-intermittent (see tests/test_stanbic_pos_sanity.py
+# and littlefish_qa_project.md memory) - retry once if the drawer is still
+# showing after the tap.
+- runFlow: go_home.yaml
+- runFlow: nav_menu.yaml
+- tapOn: "Run the business navigation item"
+- assertVisible: "Your products, stock, customers, team and the tools that keep the day running."
+- tapOn: "Customers, Who buys from you"
+- runFlow:
+    when:
+      visible: "Your products, stock, customers, team and the tools that keep the day running."
+    commands:
+      - tapOn: "Customers, Who buys from you"
+- assertNotVisible: "Your products, stock, customers, team and the tools that keep the day running."
+- runFlow: go_home.yaml

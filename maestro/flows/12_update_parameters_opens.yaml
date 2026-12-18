@@ -1,0 +1,29 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Home tile: Update parameters.
+# CONFIRMED LIVE: this is gated behind a manager PIN dialog ("PARAMETERS -
+# Please enter your manager PIN"), not a plain navigable screen. We do NOT
+# know the manager PIN and must never guess-enter one (repeated wrong PINs
+# could lock the account) - dismiss via the dialog's own "Close dialog" (X)
+# button, which is content-desc "Close dialog", confirmed live.
+#
+# CONFIRMED LIVE BUG FOUND: cancelling leaves an "Update cannot be done
+# currently" banner on screen that outlives this flow and go_home does not
+# dismiss it - it then sits on top of whatever the NEXT flow opens and can
+# silently eat that flow's taps (this is what broke
+# 25_catalog_sale_keypad_library_tabs's Keypad<->Library tab switch in a
+# real run). This is a persistent banner with its own close (X) button
+# (accessibility label "\nClose"), not an auto-dismissing snackbar - tap it
+# explicitly rather than waiting it out.
+- runFlow: go_home.yaml
+- tapOn: "Update parameters"
+- assertVisible: "PARAMETERS"
+- assertVisible: "Please enter your manager PIN"
+- tapOn: "Close dialog"
+- runFlow:
+    when:
+      visible: "Update cannot be done currently"
+    commands:
+      - tapOn: "\nClose"
+      - assertNotVisible: "Update cannot be done currently"
+- runFlow: go_home.yaml

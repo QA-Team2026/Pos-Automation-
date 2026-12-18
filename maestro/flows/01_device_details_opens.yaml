@@ -1,0 +1,7 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 1. Device details (R8)
+- runFlow: go_home.yaml
+- tapOn: "Device details"
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow: go_home.yaml

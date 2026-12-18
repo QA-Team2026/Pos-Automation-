@@ -1,0 +1,13 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Home tile: Reprint batch.
+# CONFIRMED LIVE SAFE (open + cancel only): shows a "Print batch" sheet with
+# a batch-number field and "No, cancel" / "Confirm" - NOT PIN-gated. Tapping
+# "Confirm" (with the field left blank) reprints the LAST batch for real, so
+# this flow only ever cancels. Never add a "Confirm" tap here - that belongs
+# in flows_destructive/ if ever needed.
+- runFlow: go_home.yaml
+- tapOn: "Reprint batch"
+- assertVisible: "Enter the batch you would like to reprint. If no batch is entered, the last batch will be reprinted."
+- tapOn: "No, cancel"
+- runFlow: go_home.yaml

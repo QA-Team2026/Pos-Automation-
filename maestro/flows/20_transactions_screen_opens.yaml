@@ -1,0 +1,19 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Home tile: Transactions - also exercises the filter controls
+# (sales_semantics_mixin.dart: kTransactionHistoryApplyFilter / kTransactionHistoryClearAll),
+# which are UI-state only (no data mutation), so safe to tap.
+- runFlow: go_home.yaml
+- tapOn: "Transactions"
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow:
+    when:
+      visible: "Apply filter"
+    commands:
+      - tapOn: "Apply filter"
+      - runFlow:
+          when:
+            visible: "Clear all"
+          commands:
+            - tapOn: "Clear all"
+- runFlow: go_home.yaml

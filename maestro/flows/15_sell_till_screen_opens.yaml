@@ -1,0 +1,9 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Sell sheet: Sell ("Ring up a sale at the till") - NAVIGATION ONLY.
+# Does not add a product or complete a sale, just confirms the till screen loads.
+- runFlow: go_home.yaml
+- runFlow: nav_sell.yaml
+- tapOn: "Sell, Ring up a sale at the till"
+- assertNotVisible: "Take sales, send payment links and invoices, and keep track of orders."
+- runFlow: go_home.yaml

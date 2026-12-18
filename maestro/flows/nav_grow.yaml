@@ -1,0 +1,23 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Shared subflow: reach "Grow" - see nav_sell.yaml for why this fallback
+# exists and why it's double-guarded. The menu overlay's label is "Grow
+# navigation item, On phone or web" (confirmed live), hence the trailing
+# ".*" - "Grow" may not be a real in-app destination (menu screen shows "On
+# phone or web" under it), so this only confirms the tap lands somewhere
+# that isn't Home, same as the direct-tab version did.
+- runFlow:
+    when:
+      visible: "Grow tab(, selected)?\nGrow"
+    commands:
+      - tapOn: "Grow tab(, selected)?\nGrow"
+- runFlow:
+    when:
+      notVisible: "Grow tab(, selected)?\nGrow"
+    commands:
+      - runFlow:
+          when:
+            visible: "Burger Menu Button"
+          commands:
+            - tapOn: "Burger Menu Button"
+            - tapOn: "Grow navigation item.*"

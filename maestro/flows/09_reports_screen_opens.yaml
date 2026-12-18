@@ -1,0 +1,9 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# 4. Reports (R6) - locators NOT re-confirmed live this session, verify first
+# (same caveat as REPORTS in tests/test_stanbic_pos_sanity.py)
+- runFlow: go_home.yaml
+- runFlow: nav_menu.yaml
+- tapOn: "Reports navigation item"
+- assertNotVisible: "Welcome to\nStanbic Bank\nEswatini"
+- runFlow: go_home.yaml

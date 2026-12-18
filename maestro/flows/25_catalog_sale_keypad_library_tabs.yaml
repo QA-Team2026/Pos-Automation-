@@ -1,0 +1,16 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Home tile: Catalog sale - deeper than open/close: exercises the Keypad/
+# Library tab switch and the category filter chips. Does NOT tap a product
+# tile (confirmed live: "Tap a product to start a sale" - that fires a real
+# sale) and does NOT tap "Continue to payment".
+- runFlow: go_home.yaml
+- tapOn: "Catalog sale"
+- assertVisible: "Enter amount"
+- tapOn: "Library"
+- assertVisible: "Tap a product to start a sale"
+- assertVisible: "Favourites"
+- assertVisible: "All"
+- tapOn: "Keypad"
+- assertVisible: "Enter amount"
+- runFlow: go_home.yaml
