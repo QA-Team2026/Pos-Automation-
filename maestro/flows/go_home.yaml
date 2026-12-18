@@ -1,31 +1,25 @@
 appId: africa.littlefishapp.stanbic.pax.dev
 ---
-# Shared subflow: return to the true POS home screen (the one with the
-# Purchase/Catalog sale/... grid) between flows - mirrors go_home() in
-# tests/test_stanbic_pos_sanity.py. Closes any open sheet/drawer first,
-# since back alone doesn't reliably dismiss them on this app.
-#
-# "Close dialog" recovery was added after a real incident: 12_update_parameters_opens
-# used to get stuck here because the manager-PIN dialog it opens has no
-# "Close menu" and swallows the hardware back press - go_home looped 5
-# times doing nothing and the flow failed with the home banner still
-# hidden. Each flow now closes its own dialogs explicitly where it can, but
-# this stays as a generic fallback for anything we haven't seen yet.
-#
-# The full-screen Menu view (opened via the bottom "Menu" tab) is a SECOND,
-# different incident: it also shows "Close menu" at the same spot as every
-# other sheet, but confirmed live via uiautomator that specific element is
-# clickable="false" - tapOn by text silently no-ops on it, so go_home used
-# to loop 5 times stuck on this exact screen. Point-tap its known position
-# (top-right, ~93%/9% of the screen) as a second attempt whenever we're
-# still here after the text-based tap had its chance.
+# Shared subflow: return to the POS home screen (Purchase/Catalog sale/... grid).
+# Verified live on the device:
+#  - X ("Close menu") on a drawer sheet (e.g. Run the business) returns to the
+#    drawer's main view; a second X closes the drawer to home.
+#  - Pressing back ON HOME opens an "Exit the app?" dialog that hides the
+#    "Welcome to ..." banner - so back is only pressed on non-home, non-drawer
+#    screens, and the dialog is dismissed with "No" if it ever appears.
+#  - "Close dialog" covers the manager-PIN dialog (swallows back).
 - repeat:
-    times: 5
+    times: 6
     commands:
       - runFlow:
           when:
             notVisible: "Welcome to\nStanbic Bank\nEswatini"
           commands:
+            - runFlow:
+                when:
+                  visible: "Exit the app?"
+                commands:
+                  - tapOn: "No"
             - runFlow:
                 when:
                   visible: "Close menu"
@@ -38,13 +32,15 @@ appId: africa.littlefishapp.stanbic.pax.dev
                   - tapOn: "Close dialog"
             - runFlow:
                 when:
-                  visible: "Stanbic Bank Eswatini"
+                  notVisible: "Welcome to\nStanbic Bank\nEswatini"
                 commands:
-                  - tapOn:
-                      point: "93%,9%"
-            - runFlow:
-                when:
-                  notVisible: "Close menu"
-                commands:
-                  - back
+                  - runFlow:
+                      when:
+                        notVisible: "Close menu"
+                      commands:
+                        - runFlow:
+                            when:
+                              notVisible: "Exit the app?"
+                            commands:
+                              - back
 - assertVisible: "Welcome to\nStanbic Bank\nEswatini"

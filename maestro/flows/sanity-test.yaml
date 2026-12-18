@@ -1,0 +1,245 @@
+appId: africa.littlefishapp.stanbic.pax.dev
+---
+# Sanity-test: regression checks for the defects verified live on
+# 2026-12-18 against Stanbic Botswana POS v4.1.8 (build 2108), PAX A920Pro,
+# merchant Kalahari Pages (Jira AIE-2090 / AIE-2663 epics). Each block below
+# is a non-destructive "open -> assert -> cancel" check (same pattern as
+# flows/26_add_customer_form_opens.yaml) - nothing here saves a customer,
+# product, category or stock take, or completes a payment, so it's safe to
+# run repeatedly and is included in the default `./run_maestro_tests.sh`
+# suite (unlike maestro/flows_destructive/).
+#
+# NOTE ON TENANT: the connected test store is currently signed in as
+# Stanbic Bank BOTSWANA (Kalahari Pages), not Eswatini - the rest of
+# maestro/flows/ (go_home.yaml etc.) assert the literal banner text
+# "Welcome to\nStanbic Bank\nEswatini", which will NOT match this session.
+# This flow deliberately does its own tenant-agnostic "go home" (asserts the
+# "Catalog sale" home tile, not the welcome banner) so it runs regardless of
+# which tenant the device is signed into. If/when go_home.yaml is
+# generalised the same way, this file's local helper can be dropped in
+# favour of `runFlow: go_home.yaml`.
+#
+# VALIDATION STATUS (2026-12-18): the "go home" helper and the AIE-2633/
+# AIE-2629/AIE-2621 customer-form block (down to the first form_action_bar-
+# cancel) were run live against device 1851626263 and passed, after
+# switching from placeholder-text locators (which don't exist as
+# accessibility nodes on this build) to the real Flutter semantics
+# resource-ids confirmed via `adb shell uiautomator dump`, e.g.
+# customer_first_name_field / customer_mobile_field / form_action_bar-save
+# / form_action_bar-cancel. The remaining sections (category, product,
+# delete-sheet, quotation, payment) are written from this session's
+# confirmed-live screenshots/text but were NOT re-run end-to-end after
+# that - a repeated "Device server died ... deviceInfo" gRPC/adb error
+# (environment-level, not a flow problem - happened even on a bare retry
+# after `adb kill-server && adb start-server`) blocked further live runs
+# this session. Before trusting this file, run it once end-to-end and fix
+# forward - likely candidates for the same "label text doesn't exist,
+# needs a resource-id" issue found in the customer form: the product form's
+# name/selling-price fields and "Add product"/"Add category" Cancel
+# buttons (probably also form_action_bar-cancel, but not confirmed), and
+# the delete-sheet kebab menu locator (`id: ".*more.*"` is a guess - dump
+# the real resource-id/content-desc with `adb shell uiautomator dump`
+# the same way, e.g. `grep -o 'content-desc="[^"]*"' dump.xml`).
+#
+# Tickets covered (all re-verified live this session unless noted):
+#   AIE-2618 stock-take minus floors at 0, cannot go negative
+#   AIE-2620 no product selling-price max cap/validation (still open)
+#   AIE-2621 duplicate customer mobile number is rejected
+#   AIE-2629 customer first/last name rejects digits/symbols
+#   AIE-2630 large selling price isn't clipped while typing
+#   AIE-2631 quotation "View PDF" header (still open - reads "Invoice PDF")
+#   AIE-2632 delete-sheet copy ("as well") + dialog consistency (partially open)
+#   AIE-2633 "Enter an 8-digit mobile number" grammar
+#   AIE-2634 category description placeholder text
+#   AIE-2637 Cash shows once (not duplicated) on the payment method list
+# Not included (need a completed real sale/refund/oversell to reproduce -
+# see maestro/flows_destructive/ for that pattern): AIE-2617, 2619, 2622,
+# 2625, 2627, 2628, 2635 (toast icon), 2636, 2638, 2639.
+
+- runFlow:
+    commands:
+      - repeat:
+          times: 6
+          commands:
+            - runFlow:
+                when:
+                  notVisible: "Catalog sale"
+                commands:
+                  - runFlow:
+                      when:
+                        visible: "Exit the app?"
+                      commands:
+                        - tapOn: "No"
+                  - runFlow:
+                      when:
+                        visible: "Close menu"
+                      commands:
+                        - tapOn: "Close menu"
+                  - runFlow:
+                      when:
+                        visible: "Close dialog"
+                      commands:
+                        - tapOn: "Close dialog"
+                  - runFlow:
+                      when:
+                        notVisible: "Catalog sale"
+                      commands:
+                        - runFlow:
+                            when:
+                              notVisible: "Close menu"
+                            commands:
+                              - runFlow:
+                                  when:
+                                    notVisible: "Exit the app?"
+                                  commands:
+                                    - back
+      - assertVisible: "Catalog sale"
+
+# ---------------------------------------------------------------------
+# AIE-2633 + AIE-2629: New customer form validation (no save, Cancel out)
+# ---------------------------------------------------------------------
+- tapOn:
+    point: "12%,7%"
+- tapOn: "Run the business navigation item(, selected)?"
+- tapOn: "Customers, Who buys from you"
+- assertVisible: "Keep track of the people you sell to"
+- tapOn: "Add customer"
+- assertVisible: "New customer"
+- tapOn:
+    id: "customer_first_name_field"
+- inputText: "123$%Sanity"
+- tapOn:
+    id: "customer_last_name_field"
+- inputText: "Test"
+- hideKeyboard
+- tapOn:
+    id: "customer_mobile_field"
+- inputText: "123"
+- hideKeyboard
+- tapOn:
+    id: "form_action_bar-save"
+- assertVisible: "Use letters, spaces, hyphens and apostrophes only"
+- assertVisible: "Enter an 8-digit mobile number"
+- tapOn:
+    id: "form_action_bar-cancel"
+
+# ---------------------------------------------------------------------
+# AIE-2621: duplicate mobile number is rejected (uses whatever mobile
+# number the FIRST customer in the list already has - no hardcoded test
+# data, works against any store that has at least one customer)
+# ---------------------------------------------------------------------
+- copyTextFrom:
+    index: 0
+    id: ".*"
+    text: "\\+\\d{6,}"
+- tapOn: "Add customer"
+- assertVisible: "New customer"
+- tapOn:
+    id: "customer_first_name_field"
+- inputText: "SanityDup"
+- tapOn:
+    id: "customer_last_name_field"
+- inputText: "Test"
+- hideKeyboard
+- tapOn:
+    id: "customer_mobile_field"
+- inputText: "${maestro.copiedText}"
+- hideKeyboard
+- tapOn:
+    id: "form_action_bar-save"
+- assertVisible: "number is already used|already exists|already in use"
+- tapOn:
+    id: "form_action_bar-cancel"
+
+# ---------------------------------------------------------------------
+# AIE-2634: category description placeholder (no save, Cancel out)
+# ---------------------------------------------------------------------
+- tapOn: "Categories"
+- tapOn: "Add category"
+- assertVisible: "New category"
+- assertVisible: "Describe your category"
+- tapOn: "Cancel"
+
+# ---------------------------------------------------------------------
+# AIE-2630 + AIE-2620: large selling price isn't clipped, and no max-price
+# validation error appears (this one is EXPECTED TO KEEP PASSING even
+# though AIE-2620 is still open - absence of a cap is the bug; this check
+# only guards the display side, AIE-2630)
+# ---------------------------------------------------------------------
+- tapOn: "Products"
+- tapOn: "Add product"
+- assertVisible: "New product"
+- tapOn: "For example, White bread 700 g"
+- inputText: "Sanity Test Large Value"
+- hideKeyboard
+- scroll
+- tapOn: "Selling price"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- tapOn: "9"
+- assertVisible: "999999999.99|9999999999.99|999999.999.99"
+- assertNotVisible: "too large|maximum|exceeds"
+- tapOn: "Cancel"
+- tapOn: "Cancel"
+
+# ---------------------------------------------------------------------
+# AIE-2632: delete-sheet copy + dialog consistency (cancel both, nothing
+# is deleted). Uses whatever the FIRST product/customer happens to be.
+# ---------------------------------------------------------------------
+- tapOn: "Products"
+- tapOn:
+    id: ".*more.*|.*overflow.*"
+    index: 0
+- tapOn: "Delete"
+- assertVisible: "online store as well"
+- tapOn: "Cancel"
+- tapOn: "Customers"
+- tapOn:
+    id: ".*more.*"
+    index: 0
+- tapOn: "Delete customer"
+- assertVisible: "This can't be undone"
+- tapOn: "Cancel"
+
+# ---------------------------------------------------------------------
+# AIE-2631: quotation "View PDF" still mislabels a quotation as an invoice
+# (STILL OPEN as of 2026-12-18 - this assertion is EXPECTED TO FAIL until
+# fixed; a red result here is a known issue, not a new regression). Reads
+# the FIRST row in the Sent filter, so it needs at least one sent
+# quotation to exist.
+# ---------------------------------------------------------------------
+- tapOn: "Quotations"
+- tapOn: "Sent"
+- tapOn:
+    index: 0
+    id: ".*"
+    below: "Sent"
+- tapOn:
+    id: ".*more.*|.*overflow.*"
+- tapOn: "View PDF"
+- assertVisible: "Quotation PDF"
+- tapOn: "Back"
+
+# ---------------------------------------------------------------------
+# AIE-2637: Cash appears once on the payment method list, not duplicated
+# alongside a second "Cash / POS" row (nothing is confirmed/paid - we stop
+# at the payment screen)
+# ---------------------------------------------------------------------
+- tapOn: "Sell"
+- tapOn: "Keypad"
+- tapOn: "1"
+- tapOn: "Continue to payment"
+- tapOn: "Continue"
+- assertVisible: "Notes and coins at the till"
+- assertNotVisible: "Cash / POS"
+- back
+- back

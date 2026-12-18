@@ -1,18 +1,15 @@
 appId: africa.littlefishapp.stanbic.pax.dev
 ---
 # 3b. Run the business: Customers (R9)
-# The Customers drawer nav is known-intermittent (see tests/test_stanbic_pos_sanity.py
-# and littlefish_qa_project.md memory) - retry once if the drawer is still
-# showing after the tap.
+# Manual path: hamburger -> Run the business -> Customers.
+# Drawer labels gain a ", selected" suffix on whichever tile was last used,
+# so match with an optional suffix.
 - runFlow: go_home.yaml
-- runFlow: nav_menu.yaml
-- tapOn: "Run the business navigation item"
-- assertVisible: "Your products, stock, customers, team and the tools that keep the day running."
+# The "Burger Menu Button" a11y node spans the whole header ([0,0][720,160]),
+# so tapping it by text hits the header centre, not the icon. Tap the icon.
+- tapOn:
+    point: "12%,7%"
+- tapOn: "Run the business navigation item(, selected)?"
 - tapOn: "Customers, Who buys from you"
-- runFlow:
-    when:
-      visible: "Your products, stock, customers, team and the tools that keep the day running."
-    commands:
-      - tapOn: "Customers, Who buys from you"
-- assertNotVisible: "Your products, stock, customers, team and the tools that keep the day running."
+- assertVisible: "Keep track of the people you sell to"
 - runFlow: go_home.yaml
