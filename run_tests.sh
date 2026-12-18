@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Single-command entry point: runs the Maestro sanity flows against the
-# connected device and writes a JUnit report.
+# connected device, then builds an HTML test report (QA results template,
+# screenshots embedded) plus a JUnit XML.
 #
 # Usage:
 #   ./run_tests.sh                                          # all numbered flows in maestro/flows
@@ -53,13 +54,23 @@ adb -s "$DEVICE_UDID" shell am force-stop dev.mobile.maestro.test >/dev/null 2>&
 mkdir -p reports
 STAMP="$(date +%Y%m%d-%H%M%S)"
 JUNIT_FILE="reports/maestro_report_${STAMP}.xml"
+HTML_FILE="reports/maestro_report_${STAMP}.html"
+DEBUG_DIR="reports/maestro_debug_${STAMP}"
 
 echo "Running ${#TARGETS[@]} Maestro target(s) against device ${DEVICE_UDID}..."
-maestro --device "$DEVICE_UDID" test "${TARGETS[@]}" --format junit --output "$JUNIT_FILE"
+maestro --device "$DEVICE_UDID" test "${TARGETS[@]}" --format junit --output "$JUNIT_FILE" --debug-output "$DEBUG_DIR"
 TEST_EXIT=$?
 
 echo ""
+if [ -f "$JUNIT_FILE" ]; then
+  python3 -I make_report.py --junit "$JUNIT_FILE" --debug "$DEBUG_DIR" --out "$HTML_FILE" \
+    || echo "Could not build the HTML report (JUnit still available)." >&2
+fi
+echo "HTML report: ${SCRIPT_DIR}/${HTML_FILE}"
 echo "JUnit report: ${SCRIPT_DIR}/${JUNIT_FILE}"
-echo "Per-step logs and screenshots: ~/.maestro/tests/"
+echo "Per-step logs and screenshots: ${SCRIPT_DIR}/${DEBUG_DIR}"
+if [ -t 1 ] && [ -f "$HTML_FILE" ] && command -v open >/dev/null 2>&1; then
+  open "$HTML_FILE" 2>/dev/null || true
+fi
 
 exit "$TEST_EXIT"
